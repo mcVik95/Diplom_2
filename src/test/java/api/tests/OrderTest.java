@@ -1,9 +1,12 @@
-package api;
+package api.tests;
 
+import api.steps.ApiClient;
+import api.model.*;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
 import io.restassured.response.Response;
+import org.apache.http.HttpStatus;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -37,7 +40,7 @@ public class OrderTest {
 
         Response registrationResponse = apiClient.registerUser(user);
 
-        assertEquals(200, registrationResponse.statusCode());
+        assertEquals(HttpStatus.SC_OK, registrationResponse.statusCode());
 
         UserResponse userResponse =
                 apiClient.parseUserResponse(registrationResponse);
@@ -48,10 +51,10 @@ public class OrderTest {
     @Test
     @Story("Заказ авторизованного пользователя")
     @Description("Проверка создания заказа с авторизацией")
-    public void createOrder_authorizedUser() {
+    public void createOrderWithAuthorizedUser() {
         Response response = apiClient.createOrder(ingredients, accessToken);
 
-        assertEquals(200, response.statusCode());
+        assertEquals(HttpStatus.SC_OK, response.statusCode());
 
         OrderResponse orderResponse = apiClient.parseOrderResponse(response);
 
@@ -61,10 +64,10 @@ public class OrderTest {
     @Test
     @Story("Заказ неавторизованного пользователя")
     @Description("Проверка создания заказа без авторизации")
-    public void createOrder_unauthorizedUser() {
+    public void createOrderWithUnauthorizedUser() {
         Response response = apiClient.createOrder(ingredients, null);
 
-        assertEquals(200, response.statusCode());
+        assertEquals(HttpStatus.SC_OK, response.statusCode());
 
         OrderResponse orderResponse = apiClient.parseOrderResponse(response);
 
@@ -74,10 +77,10 @@ public class OrderTest {
     @Test
     @Story("Заказ с ингредиентами")
     @Description("Проверка создания заказа с переданными ингредиентами")
-    public void createOrder_withIngredients() {
+    public void createOrderWithIngredients() {
         Response response = apiClient.createOrder(ingredients, accessToken);
 
-        assertEquals(200, response.statusCode());
+        assertEquals(HttpStatus.SC_OK, response.statusCode());
 
         OrderResponse orderResponse = apiClient.parseOrderResponse(response);
 
@@ -87,12 +90,12 @@ public class OrderTest {
     @Test
     @Story("Заказ без ингредиентов")
     @Description("Проверка создания заказа с пустым списком ингредиентов")
-    public void createOrder_withoutIngredients() {
+    public void createOrderWithoutIngredients() {
         Response response = apiClient.createOrder(
                 Collections.emptyList(), accessToken
         );
 
-        assertEquals(400, response.statusCode());
+        assertEquals(HttpStatus.SC_BAD_REQUEST, response.statusCode());
 
         OrderResponse orderResponse = apiClient.parseOrderResponse(response);
 
@@ -105,7 +108,7 @@ public class OrderTest {
     @Test
     @Story("Заказ с неверным хешем ингредиента")
     @Description("Проверка создания заказа с несуществующим ингредиентом")
-    public void createOrder_invalidIngredientHash() {
+    public void createOrderWithInvalidIngredientHash() {
         List<String> invalidIngredients =
                 Collections.singletonList("invalid_hash_123");
 
@@ -113,7 +116,14 @@ public class OrderTest {
                 invalidIngredients, accessToken
         );
 
-        assertEquals(500, response.statusCode());
+        assertEquals(
+                HttpStatus.SC_INTERNAL_SERVER_ERROR,
+                response.statusCode()
+        );
+
+        assertTrue(
+                response.asString().contains("Internal Server Error")
+        );
     }
 
     @After

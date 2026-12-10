@@ -1,16 +1,19 @@
-package api;
+package api.tests;
 
+import api.steps.ApiClient;
+import api.model.*;
 import io.restassured.response.Response;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
 
 import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 @Feature("Регистрация пользователя")
@@ -38,7 +41,7 @@ public class RegistrationTest {
     @Test
     @Story("Успешная регистрация")
     @Description("Проверка регистрации нового пользователя с заполненными обязательными полями")
-    public void registerUser_success() {
+    public void registerUserSuccessfully() {
         Response response = apiClient.registerUser(user);
 
         assertEquals(200, response.statusCode());
@@ -46,7 +49,7 @@ public class RegistrationTest {
         UserResponse userResponse = apiClient.parseUserResponse(response);
 
         assertTrue(userResponse.isSuccess());
-        assertTrue(userResponse.getAccessToken() != null);
+        assertNotNull(userResponse.getAccessToken());
 
         accessToken = userResponse.getAccessToken();
     }
@@ -54,7 +57,7 @@ public class RegistrationTest {
     @Test
     @Story("Регистрация уже существующего пользователя")
     @Description("Проверка невозможности повторной регистрации с тем же email")
-    public void registerUser_alreadyExists() {
+    public void registerUserAlreadyExists() {
         Response firstResponse = apiClient.registerUser(user);
 
         assertEquals(200, firstResponse.statusCode());
@@ -76,12 +79,51 @@ public class RegistrationTest {
     }
 
     @Test
-    @Story("Регистрация без обязательного поля")
-    @Description("Проверка регистрации без email")
-    public void registerUser_withoutEmail() {
-        User userWithoutEmail = new User(null, "TestPassword123", "Test User");
+    @Story("Регистрация без email")
+    @Description("Проверка невозможности регистрации без email")
+    public void registerUserWithoutEmail() {
+        User userWithoutEmail =
+                new User(null, "TestPassword123", "Test User");
 
         Response response = apiClient.registerUser(userWithoutEmail);
+
+        assertEquals(403, response.statusCode());
+
+        UserResponse userResponse = apiClient.parseUserResponse(response);
+
+        assertEquals(
+                "Email, password and name are required fields",
+                userResponse.getMessage()
+        );
+    }
+
+    @Test
+    @Story("Регистрация без password")
+    @Description("Проверка невозможности регистрации без password")
+    public void registerUserWithoutPassword() {
+        User userWithoutPassword =
+                new User(user.getEmail(), null, "Test User");
+
+        Response response = apiClient.registerUser(userWithoutPassword);
+
+        assertEquals(403, response.statusCode());
+
+        UserResponse userResponse = apiClient.parseUserResponse(response);
+
+        assertEquals(
+                "Email, password and name are required fields",
+                userResponse.getMessage()
+        );
+    }
+
+    @Test
+    @Story("Регистрация без name")
+    @Description("Проверка невозможности регистрации без name")
+    public void registerUserWithoutName() {
+        User userWithoutName =
+                new User(user.getEmail(), "TestPassword123", null);
+
+        Response response = apiClient.registerUser(userWithoutName);
 
         assertEquals(403, response.statusCode());
 

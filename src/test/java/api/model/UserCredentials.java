@@ -1,15 +1,13 @@
-package api;
+package api.model;
 
-public class User {
+public class UserCredentials {
 
     private String email;
     private String password;
-    private String name;
 
-    public User(String email, String password, String name) {
+    public UserCredentials(String email, String password) {
         this.email = email;
         this.password = password;
-        this.name = name;
     }
 
     public String getEmail() {
@@ -18,9 +16,5 @@ public class User {
 
     public String getPassword() {
         return password;
-    }
-
-    public String getName() {
-        return name;
     }
 }

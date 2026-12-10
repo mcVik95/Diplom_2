@@ -1,4 +1,4 @@
-package api;
+package api.steps;
 
 public class ApiConfig {
 

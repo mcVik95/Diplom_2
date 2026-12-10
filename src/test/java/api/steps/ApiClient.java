@@ -1,7 +1,13 @@
-package api;
+package api.steps;
 
+import api.model.OrderResponse;
+import api.model.User;
+import api.model.UserCredentials;
+import api.model.UserResponse;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
+import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -13,17 +19,14 @@ import static io.restassured.RestAssured.given;
 public class ApiClient {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final Gson gson = new Gson();
 
-    // Сериализация Java-объекта в JSON
     private String toJson(Object object) {
-        try {
-            return objectMapper.writeValueAsString(object);
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Ошибка сериализации объекта в JSON", e);
-        }
+        return gson.toJson(object);
     }
 
     // Десериализация JSON-ответа в Java-объект
+    @Step("Разобрать ответ регистрации пользователя")
     public UserResponse parseUserResponse(Response response) {
         try {
             return objectMapper.readValue(response.asString(), UserResponse.class);
@@ -33,6 +36,7 @@ public class ApiClient {
     }
 
     // Десериализация JSON-ответа заказа
+    @Step("Разобрать ответ создания заказа")
     public OrderResponse parseOrderResponse(Response response) {
         try {
             return objectMapper.readValue(
@@ -47,6 +51,7 @@ public class ApiClient {
     }
 
     // Регистрация пользователя
+    @Step("Зарегистрировать пользователя")
     public Response registerUser(User user) {
         return given()
                 .baseUri(ApiConfig.BASE_URL)
@@ -57,6 +62,7 @@ public class ApiClient {
     }
 
     // Авторизация пользователя
+    @Step("Авторизовать пользователя")
     public Response loginUser(UserCredentials credentials) {
         return given()
                 .baseUri(ApiConfig.BASE_URL)
@@ -67,6 +73,7 @@ public class ApiClient {
     }
 
     // Удаление пользователя
+    @Step("Удалить пользователя")
     public Response deleteUser(String accessToken) {
         return given()
                 .baseUri(ApiConfig.BASE_URL)
@@ -76,6 +83,7 @@ public class ApiClient {
     }
 
     // Создание заказа
+    @Step("Создать заказ")
     public Response createOrder(List<String> ingredients, String accessToken) {
         RequestSpecification request = given()
                 .baseUri(ApiConfig.BASE_URL)
