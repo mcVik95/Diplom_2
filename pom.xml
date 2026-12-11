@@ -84,7 +84,7 @@
                     </properties>
                     <systemPropertyVariables>
                         <allure.results.directory>
-                            ${project.build.directory}/allure-results
+                            ${project.basedir}/allure-results
                         </allure.results.directory>
                     </systemPropertyVariables>
                 </configuration>
